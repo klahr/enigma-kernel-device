@@ -1,4 +1,4 @@
 #!/bin/bash
 
-sudo rmmod enigma
-sudo insmod enigma.ko
+sudo rmmod enigma_driver
+sudo insmod enigma_driver.ko
