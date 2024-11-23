@@ -42,7 +42,7 @@ static ssize_t write(struct file* file, const char __user* user_buffer, size_t c
 		return -EFAULT;
 	}
 
-	Enigma_Test();
+	Enigma_Process(buffer);
 
 	data_size = count;
 	return count;
