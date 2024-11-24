@@ -29,6 +29,14 @@ typedef struct {
 	reflector_t reflector;
 } enigma_t;
 
+char Enigma_ProcessLetter(enigma_t* enigma, char c);
+void Enigma_ProcessMesssage(enigma_t* enigma, const char* input, char* output);
+int Rotor_Step(rotor_t* rotor);
+char Rotor_Process(rotor_t* rotor, char l);
+int Rotor_FindIndex(rotor_t* rotor, char l);
+char Rotor_ProcessReverse(rotor_t* rotor, char l);
+void processMessage(const char* input, char* processedMessage);
+
 void processMessage(const char* input, char* processedMessage) {
 	int n = 0;
 	for (int i = 0; i < strlen(input); i++) {
@@ -36,6 +44,83 @@ void processMessage(const char* input, char* processedMessage) {
 		if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) {
 			processedMessage[n++] = toupper(c);
 		}
+	}
+}
+
+int Rotor_Step(rotor_t* rotor) {
+	int atNotch = rotor->position == (rotor->notch[0] - 'A') || rotor->position == (rotor->notch[1] - 'A');
+	rotor->position = (rotor->position + 1) % 26;
+	return atNotch;
+}
+
+int Rotor_FindIndex(rotor_t* rotor, char l) {
+	for (int i = 0; i < 26; i++) {
+		if (rotor->wiring[i] == l) {
+			return i;
+		}
+	}
+	return -1;
+}
+
+char Rotor_Process(rotor_t* rotor, char l) {
+	int entryIndex = (l - 'A' + rotor->position) % 26;
+	char entry = rotor->wiring[entryIndex];
+	int exitIndex = entry - 'A' - rotor->position;
+	if (exitIndex < 0) {
+		exitIndex += 26;
+	}
+	char exit = ALPHABET[exitIndex];
+	return exit;
+}
+
+char Rotor_ProcessReverse(rotor_t* rotor, char l) {
+	int entryIndex = (l - 'A' + rotor->position) % 26;
+	char entry = ALPHABET[entryIndex];
+	int exitIndex = Rotor_FindIndex(rotor, entry) - rotor->position;
+	if (exitIndex < 0) {
+		exitIndex += 26;
+	}
+	char exit = ALPHABET[exitIndex];
+	return exit;
+}
+
+char Enigma_ProcessLetter(enigma_t* enigma, char c) {
+	char l = c;
+	int step = 1;
+	for (int i = 2; i >= 0; --i) {
+		rotor_t* dr = &enigma->rotors[i];
+		int index = (c - 'A' + dr->position + dr->ring) % 26;
+		if (index == (dr->notch[0] - 'A') || index == (dr->notch[1] - 'A')) { step++;
+			step = 1;
+		}
+		if (step != 0) {
+			step = Rotor_Step(dr);
+		}
+	}
+
+	for (int i = 2; i >= 0; --i) {
+		rotor_t* dr = &enigma->rotors[i];
+		l = Rotor_Process(dr, l);
+	}
+
+	l = enigma->reflector.wiring[l - 'A'];
+
+	for (int i = 0; i < 3; ++i) {
+		rotor_t* dr = &enigma->rotors[i];
+		l = Rotor_ProcessReverse(dr, l);
+	}
+
+	return l;
+}
+
+void Enigma_ProcessMesssage(enigma_t* enigma, const char* input, char* output) {
+	int n = 0;
+	for (int i = 0; i < strlen(input); i++) {
+		char c = Enigma_ProcessLetter(enigma, input[i]);
+		if (c != 0 && i % 5 == 0) {
+			output[n++] = ' ';
+		}
+		output[n++] = c;
 	}
 }
 
@@ -51,8 +136,14 @@ void Enigma_Process(const char* input) {
 		.reflector = { .wiring = REFLECTOR_UKW_B }
 	};
 
-	char processedMessage[2040] = { 0 };
+	static char processedMessage[2040] = { 0 };
+	memset(processedMessage, 0, sizeof(processedMessage));
 	processMessage(input, processedMessage);
 	pr_info("Processed Message: %s\n", processedMessage);
+
+	static char output[4096] = { 0 };
+
+	Enigma_ProcessMesssage(&enigma, processedMessage, output);
+	pr_info("Enigma Output: %s\n", output);
 }
 
