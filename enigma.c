@@ -90,7 +90,7 @@ char Enigma_ProcessLetter(enigma_t* enigma, char c) {
 	for (int i = 2; i >= 0; --i) {
 		rotor_t* dr = &enigma->rotors[i];
 		int index = (c - 'A' + dr->position + dr->ring) % 26;
-		if (index == (dr->notch[0] - 'A') || index == (dr->notch[1] - 'A')) { step++;
+		if (index == (dr->notch[0] - 'A') || index == (dr->notch[1] - 'A')) {
 			step = 1;
 		}
 		if (step != 0) {
