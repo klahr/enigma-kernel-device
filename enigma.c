@@ -84,13 +84,17 @@ char Rotor_ProcessReverse(rotor_t* rotor, char l) {
 	return exit;
 }
 
+int Rotor_IsAtNotch(rotor_t* rotor) {
+	char n = ALPHABET[rotor->position];
+	return n == (rotor->notch[0] - 'A') || n == (rotor->notch[1] - 'A');
+}
+
 char Enigma_ProcessLetter(enigma_t* enigma, char c) {
 	char l = c;
 	int step = 1;
 	for (int i = 2; i >= 0; --i) {
 		rotor_t* dr = &enigma->rotors[i];
-		int index = (c - 'A' + dr->position + dr->ring) % 26;
-		if (index == (dr->notch[0] - 'A') || index == (dr->notch[1] - 'A')) {
+		if (Rotor_IsAtNotch(dr) != 0) {
 			step = 1;
 		}
 		if (step != 0) {
@@ -129,9 +133,9 @@ void Enigma_Process(const char* input) {
 
 	enigma_t enigma = {
 		.rotors = {
-			{ .wiring = ROTOR_I,   .notch = { 'Q', '\0' }, .ring = 0, .position = 0 },
-			{ .wiring = ROTOR_II,  .notch = { 'E', '\0' }, .ring = 0, .position = 0 },
-			{ .wiring = ROTOR_III, .notch = { 'V', '\0' }, .ring = 0, .position = 0 }
+			{ .wiring = ROTOR_I,   .notch = { 'Q', '\0' }, .ring = 1, .position = 0 },
+			{ .wiring = ROTOR_II,  .notch = { 'E', '\0' }, .ring = 1, .position = 0 },
+			{ .wiring = ROTOR_III, .notch = { 'V', '\0' }, .ring = 1, .position = 0 }
 		},
 		.reflector = { .wiring = REFLECTOR_UKW_B }
 	};
