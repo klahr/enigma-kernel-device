@@ -126,8 +126,6 @@ void Enigma_ProcessMesssage(enigma_t* enigma, const char* input, char* output) {
 		}
 		output[n++] = c;
 	}
-	output[n++] = '\n';
-	output[n] = '\0';
 }
 
 void Enigma_Process(const char* input, char* output) {
@@ -145,8 +143,7 @@ void Enigma_Process(const char* input, char* output) {
 	static char processedMessage[2040] = { 0 };
 	memset(processedMessage, 0, sizeof(processedMessage));
 	processMessage(input, processedMessage);
-	pr_info("Processed Message: %s\n", processedMessage);
-
+	pr_info("Enigma Processed: %s\n", processedMessage);
 
 	Enigma_ProcessMesssage(&enigma, processedMessage, output);
 	pr_info("Enigma Output: %s\n", output);

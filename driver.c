@@ -37,11 +37,11 @@ static ssize_t read(struct file* file, char __user* user_buffer, size_t count, l
 }
 
 static ssize_t write(struct file* file, const char __user* user_buffer, size_t count, loff_t* offset) {
-	pr_info("write\n");
 	if (count > BUFFER_SIZE) {
 		count = BUFFER_SIZE;
 	}
 
+	memset(buffer, 0, sizeof(buffer));
 	if (copy_from_user(buffer, user_buffer, count)) {
 		return -EFAULT;
 	}
@@ -49,7 +49,9 @@ static ssize_t write(struct file* file, const char __user* user_buffer, size_t c
 	static char output[4096] = { 0 };
 	memset(output, 0, sizeof(output));
 	Enigma_Process(buffer, output);
+	memset(buffer, 0, sizeof(buffer));
 	strcpy(buffer, output);
+	buffer[strlen(output)] = '\n';
 
 	data_size = count;
 	return count;
