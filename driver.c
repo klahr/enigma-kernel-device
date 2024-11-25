@@ -46,7 +46,10 @@ static ssize_t write(struct file* file, const char __user* user_buffer, size_t c
 		return -EFAULT;
 	}
 
-	Enigma_Process(buffer);
+	static char output[4096] = { 0 };
+	memset(output, 0, sizeof(output));
+	Enigma_Process(buffer, output);
+	strcpy(buffer, output);
 
 	data_size = count;
 	return count;

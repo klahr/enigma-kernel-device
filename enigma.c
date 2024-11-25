@@ -121,14 +121,16 @@ void Enigma_ProcessMesssage(enigma_t* enigma, const char* input, char* output) {
 	int n = 0;
 	for (int i = 0; i < strlen(input); i++) {
 		char c = Enigma_ProcessLetter(enigma, input[i]);
-		if (c != 0 && i % 5 == 0) {
+		if (i != 0 && c != 0 && i % 5 == 0) {
 			output[n++] = ' ';
 		}
 		output[n++] = c;
 	}
+	output[n++] = '\n';
+	output[n] = '\0';
 }
 
-void Enigma_Process(const char* input) {
+void Enigma_Process(const char* input, char* output) {
 	pr_info("Enigma Input: %s\n", input);
 
 	enigma_t enigma = {
@@ -145,7 +147,6 @@ void Enigma_Process(const char* input) {
 	processMessage(input, processedMessage);
 	pr_info("Processed Message: %s\n", processedMessage);
 
-	static char output[4096] = { 0 };
 
 	Enigma_ProcessMesssage(&enigma, processedMessage, output);
 	pr_info("Enigma Output: %s\n", output);
