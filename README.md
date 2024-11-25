@@ -15,7 +15,7 @@ This is a Kernel Character Device driver that performs text encryption and decry
 $ git clone https://git.sr.ht:~/klahr/enigma-kernel-device
 $ cd enigma-kernel-device
 $ make
-$ ./install.sh # You will get a error (ignore) if the module is not already loaded.
+$ sudo make install
 ```
 
 ## Usage
