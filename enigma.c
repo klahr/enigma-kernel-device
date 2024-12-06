@@ -35,6 +35,7 @@ int Rotor_Step(rotor_t* rotor);
 char Rotor_Process(rotor_t* rotor, char l);
 int Rotor_FindIndex(rotor_t* rotor, char l);
 char Rotor_ProcessReverse(rotor_t* rotor, char l);
+int Rotor_IsAtNotch(rotor_t* rotor);
 void processMessage(const char* input, char* processedMessage);
 
 void processMessage(const char* input, char* processedMessage) {
