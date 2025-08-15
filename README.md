@@ -23,7 +23,7 @@ $ sudo make install
 ## Usage
 ### Encrypt
 ```bash
-$ echo "Hello, World!" > /dev/enigma
+$ echo "hello, world" > /dev/enigma
 $ cat /dev/enigma
 ILBDA AMTAZ
 ```
