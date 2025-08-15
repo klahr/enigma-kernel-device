@@ -6,6 +6,7 @@
 - [Description](#description)
 - [Installation](#installation)
 - [Usage](#usage)
+- [Send encrypted E-mail](#send-encrypted-e-mail)
 - [Maintainers](#maintainers)
 - [Contributing](#contributing)
 
@@ -32,6 +33,11 @@ ILBDA AMTAZ
 $ echo "ILBDA AMTAZ" > /dev/enigma
 $ cat /dev/enigma
 HELLO WORLD
+```
+
+## Send encrypted E-mail
+```bash
+echo "Secret message" | tee /dev/enigma >/dev/null && mutt -s "Encrypted E-mail" john.doe@example.com < /dev/enigma
 ```
 
 ## Maintainers
