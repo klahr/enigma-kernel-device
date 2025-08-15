@@ -1,5 +1,7 @@
 # Enigma Kernel Device
 
+![Example](data/animation.gif "Example")
+
 ## Table of Contents
 - [Description](#description)
 - [Installation](#installation)
