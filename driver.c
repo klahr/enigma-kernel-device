@@ -1,15 +1,11 @@
 #include <linux/init.h>
 #include <linux/module.h>
-#include <linux/fs.h>
-#include <linux/uaccess.h>
 #include <linux/cdev.h>
-#include <linux/device.h>
-#include "enigma.h"
+
+extern void Enigma_Process(const char* input, char* output);
 
 #define DEVICE_NAME "enigma"
-#define BUFFER_SIZE 4096
-
-extern void Enigma_Test(void);
+#define BUFFER_SIZE 1024
 
 static char buffer[BUFFER_SIZE];
 static size_t data_size = 0;
@@ -37,24 +33,46 @@ static ssize_t read(struct file* file, char __user* user_buffer, size_t count, l
 }
 
 static ssize_t write(struct file* file, const char __user* user_buffer, size_t count, loff_t* offset) {
-	if (count > BUFFER_SIZE) {
-		count = BUFFER_SIZE;
+	char* input = NULL;
+	char* output = NULL;
+	size_t in_len, out_len;
+	ssize_t ret = -ENOMEM;
+
+	*offset = 0;
+
+	if (count > BUFFER_SIZE - 2) {
+		count = BUFFER_SIZE - 2;
 	}
 
-	memset(buffer, 0, sizeof(buffer));
-	if (copy_from_user(buffer, user_buffer, count)) {
-		return -EFAULT;
+	input = kmalloc(count + 1, GFP_KERNEL);
+	output = kmalloc(BUFFER_SIZE, GFP_KERNEL);
+	if (!input || !output) {
+		goto out;
 	}
 
-	static char output[4096] = { 0 };
-	memset(output, 0, sizeof(output));
-	Enigma_Process(buffer, output);
-	memset(buffer, 0, sizeof(buffer));
-	strcpy(buffer, output);
-	buffer[strlen(output)] = '\n';
+	if (copy_from_user(input, user_buffer, count)) {
+		ret = -EFAULT;
+		goto out;
+	}
+	input[count] = '\0';
+	in_len = count;
 
-	data_size = count;
-	return count;
+	memset(output, 0, BUFFER_SIZE);
+	Enigma_Process(input, output);
+
+	out_len = strnlen(output, BUFFER_SIZE - 2);
+
+	memcpy(buffer, output, out_len);
+	buffer[out_len++] = '\n';
+	buffer[out_len]   = '\0';
+	data_size         = out_len;
+
+	ret = in_len;
+
+out:
+	kfree(output);
+	kfree(input);
+	return ret;
 }
 
 static int open(struct inode* inode, struct file* file) {
@@ -83,6 +101,8 @@ static int __init ekd_init(void) {
 	}
 
 	cdev_init(&cdev, &fops);
+	cdev.owner = THIS_MODULE;
+
 	ret = cdev_add(&cdev, dev_number, 1);
 	if (ret < 0) {
 		pr_err("Failed to add character device\n");
@@ -112,11 +132,9 @@ static int __init ekd_init(void) {
 }
 
 static void __exit ekd_exit(void) {
-	// Destroy device node and class
 	device_destroy(enigma_class, dev_number);
 	class_destroy(enigma_class);
 
-	// Delete cdev and unregister character device region
 	cdev_del(&cdev);
 	unregister_chrdev_region(dev_number, 1);
 

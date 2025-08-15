@@ -1,4 +1,3 @@
-#include "enigma.h"
 #include <linux/module.h>
 #include <linux/ctype.h>
 
@@ -29,6 +28,7 @@ typedef struct {
 	reflector_t reflector;
 } enigma_t;
 
+void Enigma_Process(const char* input, char* output);
 char Enigma_ProcessLetter(enigma_t* enigma, char c);
 void Enigma_ProcessMesssage(enigma_t* enigma, const char* input, char* output);
 int Rotor_Step(rotor_t* rotor);
