@@ -74,22 +74,23 @@ static const struct file_operations fops = {
 };
 
 static int __init ekd_init(void) {
-	// Allocate character device region
-	if (alloc_chrdev_region(&dev_number, 0, 1, DEVICE_NAME) < 0) {
+	int ret;
+
+	ret = alloc_chrdev_region(&dev_number, 0, 1, DEVICE_NAME); 
+	if (ret < 0) {
 		pr_err("Failed to allocate character device region\n");
-		return -1;
+		return ret;
 	}
 
-	// Initialize cdev structure and add it to the kernel
 	cdev_init(&cdev, &fops);
-	if (cdev_add(&cdev, dev_number, 1) < 0) {
+	ret = cdev_add(&cdev, dev_number, 1);
+	if (ret < 0) {
 		pr_err("Failed to add character device\n");
 		unregister_chrdev_region(dev_number, 1);
-		return -1;
+		return ret;
 	}
 
-	// Create device class
-	enigma_class = class_create(THIS_MODULE->name);
+	enigma_class = class_create(DEVICE_NAME);
 	if (IS_ERR(enigma_class)) {
 		pr_err("Failed to create device class\n");
 		cdev_del(&cdev);
@@ -97,7 +98,6 @@ static int __init ekd_init(void) {
 		return PTR_ERR(enigma_class);
 	}
 
-	// Create device node in /dev
 	enigma_device = device_create(enigma_class, NULL, dev_number, NULL, DEVICE_NAME);
 	if (IS_ERR(enigma_device)) {
 		pr_err("Failed to create device node\n");
