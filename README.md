@@ -41,7 +41,7 @@ echo "Secret message" | tee /dev/enigma >/dev/null && mutt -s "Encrypted E-mail"
 ```
 
 ## Maintainers
-[~klahr](https://sr.ht/~klahr)
+[~klahr](https://github.com/klahr)
 
 ## Contributing
 We enthusiastically encourage and welcome contributions.
